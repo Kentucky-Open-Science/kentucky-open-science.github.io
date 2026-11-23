@@ -1,11 +1,11 @@
 {
- "generated": "2026-11-16T15:52:01.408Z",
+ "generated": "2026-11-23T18:15:47.091Z",
  "org": {
   "login": "Kentucky-Open-Science",
   "name": "Kentucky Open Science",
   "url": "https://github.com/Kentucky-Open-Science",
   "description": "",
-  "publicRepos": 55
+  "publicRepos": 54
  },
  "projects": [
   {
@@ -2850,8 +2850,8 @@
    "parent": null,
    "defaultBranch": "main",
    "createdAt": "2026-04-29T13:40:31Z",
-   "pushedAt": "2026-11-09T16:26:52Z",
-   "sizeKb": 325,
+   "pushedAt": "2026-11-16T15:52:06Z",
+   "sizeKb": 331,
    "readme": {
     "url": "https://github.com/Kentucky-Open-Science/kentucky-open-science.github.io#readme",
     "summary": [
@@ -4258,115 +4258,6 @@
      "login": "codybum",
      "url": "https://github.com/codybum",
      "contributions": 3
-    }
-   ]
-  },
-  {
-   "name": "OpenSidewalk",
-   "fullName": "Kentucky-Open-Science/OpenSidewalk",
-   "visibility": "public",
-   "url": "https://github.com/Kentucky-Open-Science/OpenSidewalk",
-   "description": "Apache-2.0 LoRaWAN firmware for Silicon Labs KG100S kits: automatic TTN OTAA, temperature and button telemetry.",
-   "homepage": "",
-   "topics": [],
-   "language": "C",
-   "languages": [
-    {
-     "name": "C",
-     "percent": 53.6
-    },
-    {
-     "name": "Python",
-     "percent": 34.9
-    },
-    {
-     "name": "JavaScript",
-     "percent": 10.9
-    },
-    {
-     "name": "CMake",
-     "percent": 0.6
-    }
-   ],
-   "license": {
-    "spdx": "Apache-2.0",
-    "name": "Apache License 2.0"
-   },
-   "stars": 0,
-   "forks": 0,
-   "openIssues": 0,
-   "hasIssues": true,
-   "archived": false,
-   "fork": false,
-   "isTemplate": false,
-   "parent": null,
-   "defaultBranch": "main",
-   "createdAt": "2026-11-13T18:16:57Z",
-   "pushedAt": "2026-11-13T19:48:47Z",
-   "sizeKb": 2871,
-   "readme": {
-    "url": "https://github.com/Kentucky-Open-Science/OpenSidewalk#readme",
-    "summary": [
-     "Independent BLE and LoRaWAN firmware for the Silicon Labs KG100S development kit. BLE connection events, automatic OTAA joining, MCU temperature, two buttons, and a ready-to-use TTN decoder. Project code is licensed under Apache-2.0; third-party licenses are retained.",
-     "Contributed hardware photo, identifiers redacted with an image-editing model. The expansion adapter is pictured; this firmware uses the KG100S module's integrated SX1262 radio. The photograph is not a pinout reference.",
-     "OpenSidewalk is a replacement application built on Zephyr/LoRaMac-node. It does not implement Amazon Sidewalk or connect to AWS. It is not affiliated with or endorsed by Amazon, Silicon Labs, Semtech or The Things Network.",
-     "Back up your own existing application and USERDATA privately before replacing factory firmware. Use Silicon Labs Simplicity Commander:"
-    ],
-    "headings": [
-     {
-      "level": 2,
-      "text": "What it does",
-      "anchor": "what-it-does"
-     },
-     {
-      "level": 2,
-      "text": "Supported hardware",
-      "anchor": "supported-hardware"
-     },
-     {
-      "level": 2,
-      "text": "Connect an iPhone over BLE",
-      "anchor": "connect-an-iphone-over-ble"
-     },
-     {
-      "level": 2,
-      "text": "Flash the supplied firmware",
-      "anchor": "flash-the-supplied-firmware"
-     },
-     {
-      "level": 2,
-      "text": "Register and provision",
-      "anchor": "register-and-provision"
-     },
-     {
-      "level": 2,
-      "text": "TTN payload decoder",
-      "anchor": "ttn-payload-decoder"
-     },
-     {
-      "level": 2,
-      "text": "Build from source",
-      "anchor": "build-from-source"
-     },
-     {
-      "level": 2,
-      "text": "Publishing and contributing",
-      "anchor": "publishing-and-contributing"
-     }
-    ],
-    "text": "Independent BLE and LoRaWAN firmware for the Silicon Labs KG100S development kit. BLE connection events, automatic OTAA joining, MCU temperature, two buttons, and a ready-to-use TTN decoder. Project code is licensed under Apache-2.0; third-party licenses are retained.\nContributed hardware photo, identifiers redacted with an image-editing model. The expansion adapter is pictured; this firmware uses the KG100S module's integrated SX1262 radio. The photograph is not a pinout reference.\nWhat it does\n• LoRaWAN Class A, OTAA, US915 FSB 2, compatible with The Things Network. • Starts joining about three seconds after boot/reset; failed joins back off for 60, 120, 240, 480, then 900 seconds, capped at fifteen minutes. • Sends a ten-byte sample after joining, every five minutes, and after button changes (coalesced with a ten-second cooldown after a send attempt). • Reports MCU die temperature in °C and °F, BTN0/BTN1 states and press counters. • Stores credentials and monotonically reserved DevNonce in NVS; every reboot performs a fresh join. Storage errors and nonce exhaustion stop auto-joins. • USB serial shell, larger ASCII boot banner, optional controller LCD nickname. • Advertises as OpenSidewalk over BLE; each successful connection queues a connected event for TTN on FPort 3, under the existing LoRaWAN identity.\nOpenSidewalk is a replacement application built on Zephyr/LoRaMac-node. It does not implement Amazon Sidewalk or connect to AWS. It is not affiliated with or endorsed by Amazon, Silicon Labs, Semtech or The Things Network.\nSupported hardware\nTested with KG100S BRD4332A, EFR32BG21B010F1024IM32, on the BRD4002A Wireless Pro Kit mainboard. The built-in SX1262 uses its 915 MHz antenna. The pictured BRD8042A expansion adapter/external shield is not used.\nConnect an iPhone over BLE\n• Power the provisioned board with its 915 MHz antenna attached. It joins TTN automatically and advertises as OpenSidewalk. • Open a BLE scanner app such as nRF Connect for Mobile on your iPhone, allow Bluetooth access, scan, and tap Connect on OpenSidewalk. Use the BLE app to establish the connection; no custom phone app or pairing setup is required for this prototype. • In this TTN device's Live data, look for an FPort 3 uplink decoded as event: \"connected\", with ble_address, ble_address_type, and sequence. Install the updated decoder.js as the device's custom uplink formatter. • Up to four BLE devices can remain connected at the same time. Each connection queues its own event, identified by that peer's BLE address. The board keeps advertising while slots remain, and resumes after a slot is freed. Reconnecting generates another event.\nThis version forwards connection events, not arbitrary Bluetooth streams. The peer address identifies the connection; iPhones can rotate private BLE addresses, so it is not a permanent phone ID. The peer's friendly name is not automatically available. A generic BLE sensor that cannot initiate connections would need a separate sensor-specific client implementation on the KG100S.\nEvents use unconfirmed LoRaWAN uplinks and are best effort. Up to eight events wait in RAM while unjoined or while radio retries are pending. A full queue drops the newest event and increments the drop counter. Reset discards queued events. Attempts are spaced by 30 seconds; retries retain the head event. ble status reports active connections (for example 2/4), queued, locally sent and dropped counts. A burst of four events is forwarded in order, with 30 seconds between event attempts; this can take over 90 seconds to drain. Locally sent does not mean TTN acknowledged receipt.\nFPort 3 is 11 bytes: schema 1, event 1 (connected), big-endian 16-bit sequence, address type (0 public / 1 random), six address bytes in display order. Sequence starts at 1 each boot and wraps after 65535.\nConnect the correct antenna before powering a provisioned board. It transmits automatically. This is an experimental prototype, not a certified LoRaWAN product. Only the US915 build is supplied; use it where that frequency plan is permitted.\nTemperature is the MCU's internal die reading, not a calibrated ambient sensor. The mainboard LCD is not wired to the KG100S application processor. A controller nickname can display a short ASCII badge while retaining its normal logo/status.\nFlash the supplied firmware\nDownload a complete release bundle, including LICENSE, NOTICE, THIRD_PARTY_NOTICES.md and licenses/, alongside the firmware. The application image contains no device credentials or saved session. Each user must provision their own TTN registration.\nBack up your own existing application and USERDATA privately before replacing factory firmware. Use Silicon Labs Simplicity Commander:\nThe image starts at address zero. NVS occupies 0x000f8000–0x000fffff; application flash is 0x00000000–0x000f7fff. USERDATA lies outside main flash. Do not use --masserase for updates: it would erase credentials and the nonce counter. An initial conversion from different firmware may have incompatible settings at that location; inspect/erase only that storage partition if needed before provisioning fresh credentials. Never resume an old credential profile with a rolled-back nonce. No bootloader/security/debug-lock updates are included.\nRegister and provision\nIn your TTN application, register an OTAA device with your own unique DevEUI, JoinEUI and AppKey. Choose US 902–928 MHz FSB 2, LoRaWAN 1.0.4, Regional Parameters RP002 1.0.3, Class A. The gateway must use the same channel plan and forward traffic to that TTN cluster. No TTN account or gateway is included.\nCopy credentials.example.json to credentials.json, fill in your values, and keep it private. Use a different identity/key for each device. Never provision this board with another user's registration or include real keys in issues.\nSerial: 115200, 8N1. On macOS the port generally starts /dev/cu.usbmodem; on Linux /dev/ttyACM; on Windows COM. After provisioning, the firmware joins automatically. Provision while unjoined; changing a joined profile requires a reset and issuing the configuration command before the three-second autojoin. The helper sets the sub-band before provisioning to avoid a join between steps.\nlw join is an optional manual attempt. lw send takes a fresh telemetry sample. The shell and helper suppress key echo; keep terminal logs private regardless. Manual sends bypass the button-event cooldown.\nOptional LCD badge (controller nickname, independent of application flash):\nThe existing controller logo/status remains. To remove the badge, use commander adapter nick --clear --serialno YOUR_JLINK_SERIAL and reset the controller. The larger USB ASCII banner does not require this step.\nTTN payload decoder\nUnder this device's Payload formatters → Uplink, choose Custom Javascript formatter, paste decoder.js, and save. Set the formatter on the device rather than changing other devices' application defaults. FPort is 2. Example: 01000309E70000020002 decodes to:\nPress counts and sequence reset at boot and wrap after 65535. Counts preserve short presses even if both buttons are released when sampled. Unavailable temperature decodes to null with a warning. Fahrenheit is calculated in the decoder and rounded to two decimals; resolution does not imply sensor accuracy.\nBuild from source\nUse Python 3.12 or newer, Git, Node.js, CMake/Ninja, and Zephyr SDK 1.0.1 with the arm-zephyr-eabi toolchain. Host tests also need Clang. Start in a parent directory whose path has no spaces:\nwest.yml pins Zephyr v4.5.0 and imports only the needed module set, including Mbed TLS / TF-PSA for Bluetooth controller support. Silicon Labs controller and RAIL libraries are fetched with west blobs fetch hal_silabs. The build script verifies the Zephyr commit and applies the two tracked patches, or checks that they are already applied. It stages the application outside paths containing spaces and produces firmware/opensidewalk-us915.hex and .bin. See validation, RF-switch provenance and …"
-   },
-   "release": {
-    "name": "OpenSidewalk v0.3.1",
-    "tag": "v0.3.1",
-    "url": "https://github.com/Kentucky-Open-Science/OpenSidewalk/releases/tag/v0.3.1",
-    "publishedAt": "2026-11-13T18:19:49Z"
-   },
-   "contributors": [
-    {
-     "login": "armstrongsam25",
-     "url": "https://github.com/armstrongsam25",
-     "contributions": 4
     }
    ]
   },
