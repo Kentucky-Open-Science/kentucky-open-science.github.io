@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-30T19:19:29.206Z",
+ "generated": "2026-12-07T19:41:54.325Z",
  "org": {
   "login": "Kentucky-Open-Science",
   "name": "Kentucky Open Science",
@@ -2850,8 +2850,8 @@
    "parent": null,
    "defaultBranch": "main",
    "createdAt": "2026-04-29T13:40:31Z",
-   "pushedAt": "2026-11-23T18:15:50Z",
-   "sizeKb": 331,
+   "pushedAt": "2026-11-30T19:19:32Z",
+   "sizeKb": 332,
    "readme": {
     "url": "https://github.com/Kentucky-Open-Science/kentucky-open-science.github.io#readme",
     "summary": [
@@ -6140,7 +6140,7 @@
    "parent": {
     "fullName": "koala73/worldmonitor",
     "url": "https://github.com/koala73/worldmonitor",
-    "description": "Real-time global intelligence dashboard. AI-powered news aggregation, geopolitical monitoring, and infrastructure tracking in a unified situational awareness interface"
+    "description": "Open-source real-time global intelligence dashboard, REST API, and MCP server — live geopolitics, conflicts, shipping chokepoints, markets, and country risk."
    },
    "defaultBranch": "main",
    "createdAt": "2026-08-31T13:10:28Z",
