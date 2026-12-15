@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T19:41:54.325Z",
+ "generated": "2026-12-15T01:53:38.599Z",
  "org": {
   "login": "Kentucky-Open-Science",
   "name": "Kentucky Open Science",
@@ -988,23 +988,27 @@
    "parent": null,
    "defaultBranch": "main",
    "createdAt": "2026-08-26T18:34:48Z",
-   "pushedAt": "2026-09-25T02:14:30Z",
-   "sizeKb": 172,
+   "pushedAt": "2026-12-14T19:03:31Z",
+   "sizeKb": 233,
    "readme": {
     "url": "https://github.com/Kentucky-Open-Science/chest-ct-foundation-model-benchmark#readme",
     "summary": [
      "A single-protocol evaluation of frozen chest-CT foundation models.",
      "Published CT encoders are difficult to compare. Each reports results on its own data partition, under its own probing recipe, with its own preprocessing. This repository provides the components needed to compare them directly: a unified loader that normalizes heterogeneous encoders behind one interface, fixed patient-disjoint splits distributed as data, and a frozen-probe protocol applied identically to every model.",
      "Maintained by Evan W. Damron. Apache-2.0. Companion to DALE-CT.",
-     "splits/splits.csv defines every partition used here. Each row assigns one volume to one role within one experiment:",
-     "Identifiers are given without file extensions. CT-RATE volumes appear as {volume_id}.nii.gz in the official release; RAD-ChestCT uses NoteAcc_DEID.",
-     "Linear multiple-instance probes over per-volume token bags."
+     "The DALE-CT paper (JMI version) evaluates five ViT-L/16 slice encoders trained from scratch on the CT-RATE training split with the same settings. They differ only in how they use annotations; each adds one use to the model before it:",
+     "splits/splits.csv defines every partition used here. Each row assigns one volume to one role within one experiment:"
     ],
     "headings": [
      {
       "level": 2,
       "text": "Contents",
       "anchor": "contents"
+     },
+     {
+      "level": 2,
+      "text": "DALE-CT models",
+      "anchor": "dale-ct-models"
      },
      {
       "level": 2,
@@ -1033,8 +1037,18 @@
      },
      {
       "level": 3,
+      "text": "Paired comparisons",
+      "anchor": "paired-comparisons"
+     },
+     {
+      "level": 3,
       "text": "Dense localization",
       "anchor": "dense-localization"
+     },
+     {
+      "level": 3,
+      "text": "Dense probes, JMI protocol",
+      "anchor": "dense-probes-jmi-protocol"
      },
      {
       "level": 2,
@@ -1058,6 +1072,11 @@
      },
      {
       "level": 2,
+      "text": "Paired tests",
+      "anchor": "paired-tests"
+     },
+     {
+      "level": 2,
       "text": "Testing",
       "anchor": "testing"
      },
@@ -1072,14 +1091,14 @@
       "anchor": "citation"
      }
     ],
-    "text": "A single-protocol evaluation of frozen chest-CT foundation models.\nPublished CT encoders are difficult to compare. Each reports results on its own data partition, under its own probing recipe, with its own preprocessing. This repository provides the components needed to compare them directly: a unified loader that normalizes heterogeneous encoders behind one interface, fixed patient-disjoint splits distributed as data, and a frozen-probe protocol applied identically to every model.\nMaintained by Evan W. Damron. Apache-2.0. Companion to DALE-CT.\nContents\n• splits/ — the evaluation partitions, as scan identifiers • results/ — all reported metrics, as CSV • ctbench/ — the evaluation harness • configs/ — protocol configurations (embedding extraction, volume-level probes, dense probes) • tests/ — a synthetic end-to-end gate for the harness\nSplits\nsplits/splits.csv defines every partition used here. Each row assigns one volume to one role within one experiment:\nThe CT-RATE partitions are patient-disjoint. Note that CT-RATE assigns patient identifiers separately within its train and validation pools, so comparing volume_id.split(\"_\")[1] across the two produces spurious collisions; the manifests here are derived from the prefixed identifiers and contain no patient overlap between training and test.\nIdentifiers are given without file extensions. CT-RATE volumes appear as {volume_id}.nii.gz in the official release; RAD-ChestCT uses NoteAcc_DEID.\nOnly identifiers are distributed here — no images and no labels. Obtain CT-RATE (CC-BY-NC-SA) and RAD-ChestCT (CC-BY) from their sources under their respective licenses, and set CTBENCH_DATA_ROOT accordingly. The label CSVs the probes read are derived from those downloads by ctbench.prepare_labels (see below).\nPreparing the data\nRAD-ChestCT is used as distributed: its Zenodo release is already one .npz per scan, which the loader reads directly.\nCT-RATE requires one conversion step. Its NIfTI files do not store Hounsfield units — each volume carries its own RescaleSlope and RescaleIntercept in the metadata CSV, and the NIfTI headers leave the corresponding fields unset. The intercept is not constant across the corpus, so the metadata is required rather than optional.\nRepeat with train_metadata.csv and an output of CT-RATE_train_hu. The conversion applies the per-volume rescale, transposes to (Z, H, W), and stores float16, with no clipping, resampling, or reorientation; model-specific preprocessing happens later inside each backbone's extractor. Passing --manifest restricts the conversion to the volumes the benchmark actually evaluates. Writes are atomic and existing outputs are validated and skipped, so an interrupted run resumes cheaply.\nBoth sources are read by file name, which keeps re-runs cheap: adding a model or resuming an interrupted extraction touches only the volumes still outstanding. A sharded-tar reader is retained for the CT-RATE training split under ctrate_train_webdataset, but it is not the default — that pipeline decodes before applying the manifest filter, so a resumed run re-reads every volume it has already processed.\nPreparing the labels\nThe probes read three label CSVs under CTBENCH_DATA_ROOT, none distributed here. ctbench.prepare_labels builds all three from the official downloads:\nCT-RATE's train_predicted_labels.csv and valid_predicted_labels.csv are copied unchanged from the official multi_abnormality_labels directory. RAD-ChestCT/rad_labels.csv is derived from the Zenodo release's img{train,valid,test}_Abnormality_and_Location_Labels.csv: each of the 16 classes shared with CT-RATE is the union of one or more RAD-ChestCT abnormalities over all location columns (the mapping is in ctbench/prepare_labels.py and reproduces the paper's label file exactly).\nResults\nAll metrics are computed on the splits above, with frozen encoders. Full tables are in results/; the volume-level tables include 95% bootstrap confidence intervals.\nVolume-level classification\nLinear multiple-instance probes over per-volume token bags.\nMacro averages. CT-RATE test n=992; RAD-ChestCT test n=360. The frozen arm applies the CT-RATE-trained classifier directly to RAD-ChestCT; the retrained arm keeps the encoder frozen and fits a new classifier on the RAD-ChestCT training split. Point estimates come from the validation-selected probe; the seed-variance stage behind the reported spreads did not run uniformly for the 3D baselines (n_seeds in results/ctrate_indomain.csv: 5 for the 2D models, 4 for COLIPRI-CRM, 1 for the remaining 3D baselines), while the bootstrap CIs are computed identically for every model.\nDense localization\nLinear probes on spatially-resolved features, predicting ReXGroundingCT finding masks (14 classes) and TotalSegmentator organ coverage (118 classes). Reported as macro AUROC on the held-out scans; see results/dense_probes.csv for AUPRC and probe selection details.\nLabels are computed against each model's own token geometry rather than a shared grid, so every row is spatially aligned by construction: organ coverage is pooled onto the 24³ token grid for volumetric transformers, computed per window for sliding-window encoders, and onto the 2D patch grid for slice encoders. TAP-CT's 2.5D and 3D variants process fixed-depth chunks, so their labels pool over each token's chunk footprint (per-slice 14×14 for 2.5D; four slices by 28×28 for 3D), and Tangerine's cover its 16³ grid over the resampled volume.\nCT-CLIP's near-chance result reflects its tokenizer rather than an alignment error. The token layout was checked against the upstream CTViT implementation, and the pipeline was validated by an axis-permutation diagnostic on COLIPRI, for which the assumed layout correlates with anatomy at 0.458 against 0.329 or below for every alternative ordering.\nPretraining data and domain status\nWhether an evaluation is in-domain depends on what each encoder was pretrained on, so the benchmark records provenance per model rather than labeling the splits globally. Several encoders were pretrained on the CT-RATE training split itself; for those, ctrate_mil and dense_probe are in-domain evaluations, and for Tangerine in particular the probe-training volumes were seen during pretraining (the evaluation volumes come from the held-out validation pool). No model in the benchmark saw RAD-ChestCT during pretraining, which makes rad_transfer a clean external test across the board.\nSources: each model's paper or model card; McConnell et al. state the CT-RATE train/validation handling for Tangerine explicitly, and the Curia-2 report states its pretraining set is shared with Curia.\nModel coverage\nEncoders expose different structure, and the benchmark records what each one supports rather than leaving results blank.\nMerlin returns one pooled embedding per volume with no token grid, so dense probing is not defined for it. Volumetric encoders have no per-slice summary token, so the slice-level probe applies only to slice-based models.\nInstallation\nFilesystem locations are set through environment variables, each with a local default:\nUsage\nEvaluation is separated at the embedding boundary, so each encoder is run once and probes are run as often as needed.\nDense evaluation runs on the 414 ReXGroundingCT-annotated validation scans and needs its ground truth generated once, then per-model embeddings, then probes:\nVolume-level protocol: a grid over six learning rates and three pooling schemes (average, maximum, learned attention), a linear layer over the label set, probe selection by validation AUPRC, per-class F1-maximizing thresholds fit on the validation split, and 2,000-resample bootstrap confidence intervals. Resample indices are fixed per task and shared across models, so paired comparisons remain valid.\nDense protocol: a linear layer on frozen tokens, trained for 15,000 steps with SGD, learning rate selected from a four-point grid by validation AUPRC.\nTesting\ntests/smoke_synthetic.py runs the volume-level chain (select, variance, frozen …"
+    "text": "A single-protocol evaluation of frozen chest-CT foundation models.\nPublished CT encoders are difficult to compare. Each reports results on its own data partition, under its own probing recipe, with its own preprocessing. This repository provides the components needed to compare them directly: a unified loader that normalizes heterogeneous encoders behind one interface, fixed patient-disjoint splits distributed as data, and a frozen-probe protocol applied identically to every model.\nMaintained by Evan W. Damron. Apache-2.0. Companion to DALE-CT.\nContents\n• splits/ — the evaluation partitions, as scan identifiers • results/ — all reported metrics, as CSV • ctbench/ — the evaluation harness • configs/ — protocol configurations (embedding extraction, volume-level probes, dense probes, paired tests) • tests/ — unit tests and a synthetic end-to-end gate for the harness\nDALE-CT models\nThe DALE-CT paper (JMI version) evaluates five ViT-L/16 slice encoders trained from scratch on the CT-RATE training split with the same settings. They differ only in how they use annotations; each adds one use to the model before it:\nThe weights are encoder-only and load with timm.create_model(\"hf-hub:evn13/DALE-CT-D2\", pretrained=True); in the harness their keys are dale_ct_u, dale_ct_g1, dale_ct_g2, dale_ct_d1 and dale_ct_d2.\nThe tables also list earlier checkpoints, marked \"(earlier)\": DALE-CT-0, DALE-CT-1S-v2 and DALE-CT-2S, released with the arXiv version of the paper, and DALE-CT-0-L, whose weights are not public. They are not among the five models of the JMI paper. Two facts about these runs are not in the arXiv version: the training run of DALE-CT-1S-v2 read all-zero masks, so it was not effectively TotalSegmentator-supervised, and none of the earlier runs with an auxiliary head updated it.\nSplits\nsplits/splits.csv defines every partition used here. Each row assigns one volume to one role within one experiment:\nThe volume-level results in results/ and in the JMI paper did not use the ctrate_mil validation split. splits/dale_ct_jmi.csv (experiment ctrate_linear_probe, same columns) holds the CT-RATE partition that reproduces them: 4,705 training, 237 validation and 992 test scans. Its test scans are those of ctrate_mil, and its training and validation scans together are the 4,942 training and validation scans of ctrate_mil; only the validation draw differs. The probe code drew 1,000 patients at random from all 20,000 patients in the CT-RATE training label file (NumPy legacy generator, seed 42, np.random.choice without replacement over patient identifiers in order of first appearance). The 237 scans of the 4,942 whose patients fall in that draw form the validation split, and the rest form the training split. The same partition was used for every model. ctbench.run_benchmark makes this draw itself when the embedding directories hold the 4,942 scans and train_label_path is the full CT-RATE training label file. RAD-ChestCT used the rad_transfer split as given.\nThe CT-RATE partitions are patient-disjoint. Note that CT-RATE assigns patient identifiers separately within its train and validation pools, so comparing volume_id.split(\"_\")[1] across the two produces spurious collisions; the manifests here are derived from the prefixed identifiers and contain no patient overlap between training and test.\nIdentifiers are given without file extensions. CT-RATE volumes appear as {volume_id}.nii.gz in the official release; RAD-ChestCT uses NoteAcc_DEID.\nOnly identifiers are distributed here — no images and no labels. Obtain CT-RATE (CC-BY-NC-SA) and RAD-ChestCT (CC-BY) from their sources under their respective licenses, and set CTBENCH_DATA_ROOT accordingly. The label CSVs the probes read are derived from those downloads by ctbench.prepare_labels (see below).\nPreparing the data\nRAD-ChestCT is used as distributed: its Zenodo release is already one .npz per scan, which the loader reads directly.\nCT-RATE requires one conversion step. Its NIfTI files do not store Hounsfield units — each volume carries its own RescaleSlope and RescaleIntercept in the metadata CSV, and the NIfTI headers leave the corresponding fields unset. The intercept is not constant across the corpus, so the metadata is required rather than optional.\nRepeat with train_metadata.csv and an output of CT-RATE_train_hu. The conversion applies the per-volume rescale, transposes to (Z, H, W), and stores float16, with no clipping, resampling, or reorientation; model-specific preprocessing happens later inside each backbone's extractor. Passing --manifest restricts the conversion to the volumes the benchmark actually evaluates. Writes are atomic and existing outputs are validated and skipped, so an interrupted run resumes cheaply.\nBoth sources are read by file name, which keeps re-runs cheap: adding a model or resuming an interrupted extraction touches only the volumes still outstanding. A sharded-tar reader is retained for the CT-RATE training split under ctrate_train_webdataset, but it is not the default — that pipeline decodes before applying the manifest filter, so a resumed run re-reads every volume it has already processed.\nPreparing the labels\nThe probes read three label CSVs under CTBENCH_DATA_ROOT, none distributed here. ctbench.prepare_labels builds all three from the official downloads:\nCT-RATE's train_predicted_labels.csv and valid_predicted_labels.csv are copied unchanged from the official multi_abnormality_labels directory. RAD-ChestCT/rad_labels.csv is derived from the Zenodo release's img{train,valid,test}_Abnormality_and_Location_Labels.csv: each of the 16 classes shared with CT-RATE is the union of one or more RAD-ChestCT abnormalities over all location columns (the mapping is in ctbench/prepare_labels.py and reproduces the paper's label file exactly).\nResults\nAll metrics are computed on the splits above, with frozen encoders. Full tables are in results/; the volume-level tables include 95% bootstrap confidence intervals.\nVolume-level classification\nLinear multiple-instance probes over per-volume token bags.\nMacro averages. CT-RATE test n=992; RAD-ChestCT test n=360. Direct transfer (rad_frozen) applies the CT-RATE probe unchanged to RAD-ChestCT; the refit probe (rad_retrained) keeps the encoder frozen and refits the linear probe on the RAD-ChestCT training split. CT-RATE values come from the validation-selected probe (probe seed 0); RAD-ChestCT values are means over the probe seeds. The number of probe seeds (n_seeds) is 5 for every model except CT-CLIP, CT-FM and Merlin (1) and COLIPRI-CRM (4 on CT-RATE, 1 on RAD-ChestCT); the bootstrap CIs are computed identically for every model.\nPer-class AUROC is in results/*_per_class.csv. For CT-RATE there are two files: ctrate_per_class.csv holds probe seed 0, like ctrate_indomain.csv, and ctrate_per_class_seed_mean.csv holds the mean over probe seeds, as in the per-class appendix table of the JMI paper. The RAD-ChestCT per-class files hold seed means. python -m ctbench.export_results writes a model's rows and columns into all of these tables from the outputs of ctbench.run_benchmark.\nPaired comparisons\nresults/paired_tests.csv holds the paired comparisons reported in the JMI paper, in each of the three settings (CT-RATE, RAD-ChestCT direct transfer, RAD-ChestCT refit probe) and for macro AUROC and AUPRC. Both models of a pair are scored on the same 2,000 bootstrap resamples of the test scans (the resamples behind the CIs above), and the difference is computed within each resample. The file gives the difference, its 95% percentile interval and a two-sided p-value: twice the smaller of the fractions of resampled differences at or below zero and above zero, with a resolution of 0.001 (a value of 0.000 means p < 0.001). Fifteen comparisons were planned per setting and are Holm-corrected together within each setting and metric (family planned). Two were added after the planned results were seen (DALE-CT-D1 minus DALE-CT-G1, DALE-CT-D2 minus DALE-CT-G2) and count as …"
    },
    "release": null,
    "contributors": [
     {
      "login": "EvanDamron",
      "url": "https://github.com/EvanDamron",
-     "contributions": 4
+     "contributions": 6
     }
    ]
   },
@@ -1258,11 +1277,11 @@
    "languages": [
     {
      "name": "Python",
-     "percent": 99.3
+     "percent": 99.7
     },
     {
      "name": "Dockerfile",
-     "percent": 0.7
+     "percent": 0.3
     }
    ],
    "license": {
@@ -1279,24 +1298,81 @@
    "parent": null,
    "defaultBranch": "main",
    "createdAt": "2026-05-08T00:50:38Z",
-   "pushedAt": "2026-08-26T19:37:19Z",
-   "sizeKb": 468,
+   "pushedAt": "2026-12-14T19:03:28Z",
+   "sizeKb": 588,
    "readme": {
     "url": "https://github.com/Kentucky-Open-Science/DALE-CT#readme",
     "summary": [
-     "Training code and model release for DALE-CT (Depth-Aware Latent-Euclidean Computed Tomography) — a family of 2D slice-based Vision Transformers trained entirely from scratch on chest CT with the heuristics-free LeJEPA objective and depth-aware slab sampling: self-supervised views are drawn from across a physical z-axis slab rather than a single slice, so the frozen representations form an anatomical world model — they linearly decode volumetric slice position (R^2 ≈ 0.97), recover slice ordering without labels, and localize organs and findings, despite no 3D or positional supervision.",
-     "Paper: DALE-CT: Depth-Aware 2D Slice Encoders Learn an Anatomical World Model of Chest CT · Benchmark: chest-ct-foundation-model-benchmark — the single-protocol evaluation harness, patient-disjoint splits, and full result tables for every model in the paper"
+     "Training code, configurations and probe scripts for the five DALE-CT models of the paper Label-guided sampling and dense auxiliary supervision for self-supervised 2D chest CT encoders.",
+     "The DALE-CT models are ViT-Large/16 slice encoders trained from scratch on the CT-RATE training split with the self-supervised objective LeJEPA. The five models were trained once each under identical settings. Starting from unguided crops, each model adds one use of annotations: anatomy-guided crops (TotalSegmentator masks), abnormality-guided sampling (ReXGroundingCT masks), dense anatomy supervision, then dense abnormality supervision.",
+     "The weights are on the Hugging Face Hub under CC-BY-NC-SA-4.0 and load with timm:",
+     "Python 3.12 and a CUDA build of PyTorch. requirements.txt is the pinned set of packages the code imports; its first line points pip at the PyTorch CUDA 12.9 wheels:"
     ],
     "headings": [
      {
       "level": 2,
-      "text": "Released models",
-      "anchor": "released-models"
+      "text": "Models",
+      "anchor": "models"
      },
      {
       "level": 2,
-      "text": "Repository map",
-      "anchor": "repository-map"
+      "text": "Install",
+      "anchor": "install"
+     },
+     {
+      "level": 2,
+      "text": "Data",
+      "anchor": "data"
+     },
+     {
+      "level": 2,
+      "text": "Training one model",
+      "anchor": "training-one-model"
+     },
+     {
+      "level": 2,
+      "text": "Evaluation",
+      "anchor": "evaluation"
+     },
+     {
+      "level": 3,
+      "text": "Scan-level linear probes",
+      "anchor": "scan-level-linear-probes"
+     },
+     {
+      "level": 3,
+      "text": "Paired bootstrap tests",
+      "anchor": "paired-bootstrap-tests"
+     },
+     {
+      "level": 3,
+      "text": "Slice- and patch-level probes",
+      "anchor": "slice--and-patch-level-probes"
+     },
+     {
+      "level": 3,
+      "text": "Depth-aware sampling ablation",
+      "anchor": "depth-aware-sampling-ablation"
+     },
+     {
+      "level": 2,
+      "text": "Paper tables and the code that produces them",
+      "anchor": "paper-tables-and-the-code-that-produces-them"
+     },
+     {
+      "level": 2,
+      "text": "Tests",
+      "anchor": "tests"
+     },
+     {
+      "level": 2,
+      "text": "Repository layout",
+      "anchor": "repository-layout"
+     },
+     {
+      "level": 2,
+      "text": "Earlier checkpoints",
+      "anchor": "earlier-checkpoints"
      },
      {
       "level": 2,
@@ -1309,14 +1385,14 @@
       "anchor": "license"
      }
     ],
-    "text": "Training code and model release for DALE-CT (Depth-Aware Latent-Euclidean Computed Tomography) — a family of 2D slice-based Vision Transformers trained entirely from scratch on chest CT with the heuristics-free LeJEPA objective and depth-aware slab sampling: self-supervised views are drawn from across a physical z-axis slab rather than a single slice, so the frozen representations form an anatomical world model — they linearly decode volumetric slice position (R^2 ≈ 0.97), recover slice ordering without labels, and localize organs and findings, despite no 3D or positional supervision.\nPaper: DALE-CT: Depth-Aware 2D Slice Encoders Learn an Anatomical World Model of Chest CT · Benchmark: chest-ct-foundation-model-benchmark — the single-protocol evaluation harness, patient-disjoint splits, and full result tables for every model in the paper\nReleased models\nAll weights are on the Hugging Face Hub (CC-BY-NC-SA-4.0); the DALE-CT variants load in one line via timm (Finetuned DINOv2 is a transformers model — see its card):\nThe earlier DALE-CT-1S release (patch-14, [CLS]-only anatomical supervision) remains available as the backbone used by Ker-VLJEPA-3B; DALE-CT-1S-v2 is the configuration benchmarked in the paper.\nAll numbers are our own head-to-head measurements: every model in the paper (including public 3D baselines COLIPRI-CRM, Merlin, CT-FM, CT-CLIP) is probed under one linear-probing MIL protocol on shared splits with bootstrap confidence intervals. The protocol, splits, and result tables are maintained in the chest-ct-foundation-model-benchmark repository. Each model card documents the exact Hounsfield-Unit preprocessing its backbone expects — DALE-CT-0-L uses different normalization statistics than the CT-RATE-trained variants.\nRepository map\nThe evaluation harness above is kept as released with the paper; the maintained, self-contained version — including the protocol documentation — is the chest-ct-foundation-model-benchmark repository.\nDataset preparation (CT-RATE → WebDataset shards, TotalSegmentator masks) lives in a separate preprocessing pipeline that is not yet public.\nPaths in configs refer to our cluster layout; point them at your own data roots. Raw datasets and checkpoints are never stored in this repository.\nCitation\nLicense\nCode is released under Apache-2.0; model weights on the Hugging Face Hub are CC-BY-NC-SA-4.0."
+    "text": "Training code, configurations and probe scripts for the five DALE-CT models of the paper Label-guided sampling and dense auxiliary supervision for self-supervised 2D chest CT encoders.\nThe DALE-CT models are ViT-Large/16 slice encoders trained from scratch on the CT-RATE training split with the self-supervised objective LeJEPA. The five models were trained once each under identical settings. Starting from unguided crops, each model adds one use of annotations: anatomy-guided crops (TotalSegmentator masks), abnormality-guided sampling (ReXGroundingCT masks), dense anatomy supervision, then dense abnormality supervision.\nThe evaluation harness for all encoders in the paper (model loaders, the patient-disjoint splits, the RAD-ChestCT label mapping, the linear-probe protocol and every benchmark result) is the chest-ct-foundation-model-benchmark repository. This repository holds what the benchmark does not: pretraining, the scan-level probe runs and paired tests of the five models, and the slice- and patch-level probes.\nModels\nThe weights are on the Hugging Face Hub under CC-BY-NC-SA-4.0 and load with timm:\nInputs are axial slices in Hounsfield units, clipped to [-997, 888] and standardized (mean -142.39, standard deviation 360.97), body-cropped and resized to 256 x 256 (configs/embeddings/ and scripts/ctrate_generate_embeddings.py). Finetuned DINOv2, the continually pretrained DINOv2 baseline of the paper, is a transformers model; load_hf/dinov2_ct.py loads it.\nInstall\nPython 3.12 and a CUDA build of PyTorch. requirements.txt is the pinned set of packages the code imports; its first line points pip at the PyTorch CUDA 12.9 wheels:\nDockerfile describes a reference environment (an NVIDIA PyTorch base image with Python 3.12 and unpinned packages), not the pinned set.\nData\nPaths in the configs are placeholders resolved from three environment variables (OmegaConf ${oc.env:...}; each falls back to a directory under the current working directory, ignored by git). Set them before running the commands below:\nExpected layout:\nEach pretraining shard sample is one axial slice, keyed _, with these members:\n• npy: the slice in Hounsfield units (float16); • json: at least z_spacing (mm) and rex_active_classes (the ReX classes present on the slice, an empty list if none); • mask.png: the TotalSegmentator label map (117 classes plus background) at 128 x 128; • rex_mask.png: the ReX masks at 128 x 128, stacked vertically, one binary layer per entry of rex_active_classes (a blank image when the list is empty).\nThe loader groups consecutive slices of a scan into 12 mm slabs. The scripts that wrote our shards from CT-RATE are not part of this repository.\nThe scan lists of the probe splits (splits/dale_ct_jmi.csv for this paper), the RAD-ChestCT label mapping, and the scripts that build CT-RATE_{train,valid}_hu and the label files are in the benchmark repository. scripts/build_ctrate_train_hu.py converts a list of CT-RATE training volumes to .npy the same way.\nTraining one model\nModels DALE-CT-G2, -D1 and -D2 fill 22 of the 64 slabs of each per-GPU batch with ReX-positive slabs (slabs whose first slice lists a ReX finding). Build those shards once from the rex-shards-*.tar files:\nThen train, one process per GPU (the paper used 8 GPUs with 64 slabs each, a global batch of 512, for 50,000 iterations):\nThe run writes to $DALECT_OUTPUT_ROOT/DALE-CT-D2/: checkpoints for resuming (train_checkpoints/), encoder weights (model_checkpoints/iter_/model.safetensors), logs, and a DONE file when training completes. Starting the same command again resumes from the latest checkpoint, using the config.yaml saved in the run directory at the first launch. examples/slurm_train.sbatch is a template for a SLURM cluster.\nThe five configs differ only in these settings (the paper's Table 1), the auxiliary loss weight and checkpoint frequency (DALE-CT-U saved every 2,000 iterations, the others every 1,000):\nEvaluation\nScan-level linear probes\nThe CT-RATE probe split of the paper is 4,705 train / 237 val / 992 test scans, listed in the benchmark's splits/dale_ct_jmi.csv (experiment ctrate_linear_probe). run_error_bars.py does not read that file. It reads the 4,942 train + val scans from one feature directory and the 992 test scans from another, and takes as val every scan whose patient is among 1,000 patients drawn with np.random.seed(42) from the patients of train_label_path, in the order they first appear there (dataloaders/dataloader_embeddings.py). For the draw to match, train_label_path must be the full CT-RATE training label file as released, not a subset. RAD-ChestCT uses its own 2,286 / 984 / 360 split (the trn/val/tst prefixes in rad_labels.csv).\n• Link the split's volumes into the two input directories of the embedding configs. The script first checks that the draw gives every train and val scan of the file the role the file gives it:\nWith --manifest-out instead of the four directory options, it writes the 4,942 train + val volume names, for scripts/build_ctrate_train_hu.py --manifest.\n• Extract the [CLS] token of every slice for each model and split. The weights can be the released ones (hf download evn13/DALE-CT-D2 --local-dir $DALECT_WEIGHTS_ROOT/DALE-CT-D2) or a training run's model_checkpoints/iter_50000/:\nThe baseline features (Finetuned DINOv2, Curia-2, COLIPRI-CRM) come from the benchmark repository; configs/linear_probes.yaml expects them under $DALECT_OUTPUT_ROOT/features//.\n• Run the probe stages of scripts/run_error_bars.py for each model, the three baselines included (dinov2_finetuned, curia_2, colipri): the paired tests below need every model's per-run results.\nResults go to $DALECT_OUTPUT_ROOT/linear_probes/ (per_run/, aggregate/). The CT-RATE runs log Matched 4705 / ... (train), Matched 237 / ... (val) and Matched 992 / ... (test).\nPaired bootstrap tests\nEvery model is scored on the same 2,000 bootstrap resamples of the test scans, so each difference is computed resample by resample.\nSlice- and patch-level probes\nThese probes use the 414 ReXGroundingCT-annotated scans of the CT-RATE validation split, divided 70/10/20 by patient (seed 42).\nFeature extraction loads the weights from the Hugging Face Hub (utils/hf_backbone_loader.py).\nThis gives Table 4's point estimates. Its confidence intervals and paired differences (a bootstrap over the 77 test patients, Holm-corrected over the four comparisons of consecutive models) come from the benchmark's ctbench.dense.patient_bootstrap (configs/dense_bootstrap.yaml), which takes the per-row test scores of these probes:\nThe benchmark's ctbench.paired_tests runs the scan-level paired tests on the same principle as scripts/paired_bootstrap_deltas.py.\nDepth-aware sampling ablation\nscripts/latent_continuity.py computes the latent continuity score of Table 8 (mean over scans of the cosine distance between the first and last slice embeddings divided by the sum of cosine distances between consecutive slices) from a directory of per-slice [CLS] embeddings. The pretraining configs of the two ViT-Base ablation models are not part of this repository.\nPaper tables and the code that produces them\nThe rows of the other encoders in Tables 5, 7, 11 and 12 come from the benchmark repository, which runs the same probe protocol.\nTests\nCPU only, no data and no GPU:\ntests/test_dense_probes.py --real --hu-dir ... --ts-dir ... --rex-dir ... also checks stored labels against the real masks.\nRepository layout\nEarlier checkpoints\nThe earlier DALE-CT-0, DALE-CT-1S, DALE-CT-1S-v2 and DALE-CT-2S checkpoints (Kentucky-Open-Science on Hugging Face) belong to the arXiv version of this work and are not among the five models. DALE-CT-1S-v2 was described as TotalSegmentator-supervised, but its training run read all-zero masks. In none of the earlier runs was the auxiliary head updated by the optimizer. Their code and configs are at tag arxiv-v2 of this repository.\nCitation\nLicense\nCode: Apache-2.0. Model weights on the Hugging Face Hub: CC-BY-NC-SA-4.0."
    },
    "release": null,
    "contributors": [
     {
      "login": "EvanDamron",
      "url": "https://github.com/EvanDamron",
-     "contributions": 18
+     "contributions": 20
     }
    ]
   },
@@ -2850,8 +2926,8 @@
    "parent": null,
    "defaultBranch": "main",
    "createdAt": "2026-04-29T13:40:31Z",
-   "pushedAt": "2026-11-30T19:19:32Z",
-   "sizeKb": 332,
+   "pushedAt": "2026-12-07T19:41:56Z",
+   "sizeKb": 333,
    "readme": {
     "url": "https://github.com/Kentucky-Open-Science/kentucky-open-science.github.io#readme",
     "summary": [
@@ -3548,9 +3624,9 @@
    "fork": true,
    "isTemplate": false,
    "parent": {
-    "fullName": "predibase/lorax",
-    "url": "https://github.com/predibase/lorax",
-    "description": "Multi-LoRA inference server that scales to 1000s of fine-tuned LLMs"
+    "fullName": "tuhinmallick/lorax",
+    "url": "https://github.com/tuhinmallick/lorax",
+    "description": "Serve 100s of Fine-Tuned LLMs in Production for the Cost of 1"
    },
    "defaultBranch": "main",
    "createdAt": "2024-07-02T11:06:10Z",
